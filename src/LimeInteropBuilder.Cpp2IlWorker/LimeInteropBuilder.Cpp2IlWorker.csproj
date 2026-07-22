@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    Cpp2IL.Core (and the AsmResolver build it was compiled against) come from the
+    LimeLoader release bundle rather than NuGet, see DependencyCache in the main
+    project. Run the main project's "dev-fetch-build-deps" command once before
+    building this project from source (see the repository README).
+  -->
+  <ItemGroup>
+    <Reference Include="Cpp2IL.Core">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/Cpp2IL.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="LibCpp2IL">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/LibCpp2IL.dll</HintPath>
+    </Reference>
+    <Reference Include="AssetRipper.Primitives">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AssetRipper.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="AssetRipper.CIL">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AssetRipper.CIL.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AsmResolver.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.DotNet">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AsmResolver.DotNet.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AsmResolver.PE.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE.File">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/AsmResolver.PE.File.dll</HintPath>
+    </Reference>
+    <Reference Include="Disarm">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/Disarm.dll</HintPath>
+    </Reference>
+    <Reference Include="Iced">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/Iced.dll</HintPath>
+    </Reference>
+    <Reference Include="Gee.External.Capstone">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/Gee.External.Capstone.dll</HintPath>
+    </Reference>
+    <Reference Include="StableNameDotNet">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/StableNameDotNet.dll</HintPath>
+    </Reference>
+    <Reference Include="WasmDisassembler">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/WasmDisassembler.dll</HintPath>
+    </Reference>
+    <Reference Include="MonoMod.Backports">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/MonoMod.Backports.dll</HintPath>
+    </Reference>
+    <Reference Include="MonoMod.ILHelpers">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/MonoMod.ILHelpers.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/Dependencies/Il2CppAssemblyGenerator/Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    Il2CppInterop.Generator and this specific AsmResolver build come from the
+    LimeLoader release bundle rather than NuGet, see DependencyCache in the main
+    project. This is a DIFFERENT (incompatible) AsmResolver build than the one
+    Cpp2IlWorker uses, which is why generation is split into two worker processes
+    instead of one: the two can't coexist in a single process's default load
+    context. Run the main project's "dev-fetch-build-deps" command once before
+    building this project from source (see the repository README).
+  -->
+  <ItemGroup>
+    <Reference Include="AsmResolver">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/AsmResolver.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.DotNet">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/AsmResolver.DotNet.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/AsmResolver.PE.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE.File">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/AsmResolver.PE.File.dll</HintPath>
+    </Reference>
+    <Reference Include="Il2CppInterop.Common">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/Il2CppInterop.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Il2CppInterop.Generator">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/Il2CppInterop.Generator.dll</HintPath>
+    </Reference>
+    <Reference Include="Disarm">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/Disarm.dll</HintPath>
+    </Reference>
+    <Reference Include="Iced">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/Iced.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions">
+      <HintPath>$(MSBuildThisFileDirectory)../../.deps/melon_data/net8/Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
