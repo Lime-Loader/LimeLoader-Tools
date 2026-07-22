@@ -5,36 +5,54 @@ namespace LimeInteropBuilder;
 public static class ProcessRunner
 {
     /// <summary>
-    /// Path to the dotnet muxer currently hosting this process, so worker processes are
-    /// launched with the same runtime the user already has on PATH - works identically
-    /// on Windows/Linux/macOS since we never shell out to a platform-specific binary.
+    /// Filename of a worker's native apphost for the current OS - built for every
+    /// worker project regardless of configuration, so this works for framework-dependent
+    /// dev builds and self-contained release builds alike without needing a "dotnet"
+    /// prefix or muxer resolution.
     /// </summary>
-    private static readonly string DotnetHostPath = ResolveDotnetHost();
+    public static string ExecutableName(string assemblyName) =>
+        OperatingSystem.IsWindows() ? assemblyName + ".exe" : assemblyName;
 
-    private static string ResolveDotnetHost()
+    /// <summary>
+    /// Directory of the .NET install currently hosting this process, if it was launched
+    /// via a "dotnet" muxer. Self-contained worker builds ignore this entirely (they carry
+    /// their own runtime), but a framework-dependent worker's apphost only searches
+    /// well-known/global install locations by default - if dotnet lives somewhere
+    /// non-standard (a local user install, a container, etc, as opposed to a location the
+    /// apphost's hostfxr already knows about) it fails to resolve the runtime unless
+    /// DOTNET_ROOT points at it explicitly, so we forward it to the child process.
+    /// </summary>
+    private static readonly string? DotnetRoot = ResolveDotnetRoot();
+
+    private static string? ResolveDotnetRoot()
     {
         var mainModule = Process.GetCurrentProcess().MainModule?.FileName;
         if (!string.IsNullOrEmpty(mainModule) &&
             string.Equals(Path.GetFileNameWithoutExtension(mainModule), "dotnet", StringComparison.OrdinalIgnoreCase))
         {
-            return mainModule;
+            return Path.GetDirectoryName(mainModule);
         }
 
-        return "dotnet";
+        return null;
     }
 
-    public static async Task<int> RunWorkerAsync(string workerDllPath, IEnumerable<string> args)
+    public static async Task<int> RunWorkerAsync(string workerExePath, IEnumerable<string> args)
     {
-        var psi = new ProcessStartInfo(DotnetHostPath)
+        var psi = new ProcessStartInfo(workerExePath)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        psi.ArgumentList.Add(workerDllPath);
         foreach (var arg in args)
         {
             psi.ArgumentList.Add(arg);
+        }
+
+        if (DotnetRoot is not null)
+        {
+            psi.Environment["DOTNET_ROOT"] = DotnetRoot;
+            psi.Environment["DOTNET_ROOT_X64"] = DotnetRoot;
         }
 
         using var process = new Process { StartInfo = psi };

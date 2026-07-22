@@ -33,8 +33,8 @@ public static class GenerateCommand
 
         await DependencyCache.EnsureExtractedAsync(cacheDir, options.MelonDataVersion, options.ForceRedownload);
 
-        var cpp2ilWorker = Path.Combine(AppContext.BaseDirectory, "workers", "Cpp2IlWorker", "LimeInteropBuilder.Cpp2IlWorker.dll");
-        var interopWorker = Path.Combine(AppContext.BaseDirectory, "workers", "InteropWorker", "LimeInteropBuilder.InteropWorker.dll");
+        var cpp2ilWorker = Path.Combine(AppContext.BaseDirectory, "workers", "Cpp2IlWorker", ProcessRunner.ExecutableName("LimeInteropBuilder.Cpp2IlWorker"));
+        var interopWorker = Path.Combine(AppContext.BaseDirectory, "workers", "InteropWorker", ProcessRunner.ExecutableName("LimeInteropBuilder.InteropWorker"));
 
         if (!File.Exists(cpp2ilWorker) || !File.Exists(interopWorker))
         {

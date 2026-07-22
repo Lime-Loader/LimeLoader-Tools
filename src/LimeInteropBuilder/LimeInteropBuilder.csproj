@@ -20,25 +20,31 @@
     never triggers building them.
   -->
 
+  <!--
+    Non-recursive on purpose: a plain (non -r) build's output directory is flat, and
+    this must NOT descend into a RID-specific subfolder (e.g. bin/Release/net8.0/win-x64/)
+    that a self-contained release build may have left sitting next to it - build-release.sh
+    places worker output for each RID explicitly and doesn't want it duplicated here.
+  -->
   <Target Name="_CollectWorkerFiles">
     <ItemGroup>
-      <Cpp2IlWorkerFiles Include="$(MSBuildThisFileDirectory)../LimeInteropBuilder.Cpp2IlWorker/bin/$(Configuration)/net8.0/**/*.*"
+      <Cpp2IlWorkerFiles Include="$(MSBuildThisFileDirectory)../LimeInteropBuilder.Cpp2IlWorker/bin/$(Configuration)/net8.0/*.*"
                          Condition="Exists('$(MSBuildThisFileDirectory)../LimeInteropBuilder.Cpp2IlWorker/bin/$(Configuration)/net8.0')" />
-      <InteropWorkerFiles Include="$(MSBuildThisFileDirectory)../LimeInteropBuilder.InteropWorker/bin/$(Configuration)/net8.0/**/*.*"
+      <InteropWorkerFiles Include="$(MSBuildThisFileDirectory)../LimeInteropBuilder.InteropWorker/bin/$(Configuration)/net8.0/*.*"
                           Condition="Exists('$(MSBuildThisFileDirectory)../LimeInteropBuilder.InteropWorker/bin/$(Configuration)/net8.0')" />
     </ItemGroup>
-    <Warning Text="Cpp2IlWorker build output not found - build src/LimeInteropBuilder.Cpp2IlWorker first for `generate` to work." Condition="'@(Cpp2IlWorkerFiles)' == ''" />
-    <Warning Text="InteropWorker build output not found - build src/LimeInteropBuilder.InteropWorker first for `generate` to work." Condition="'@(InteropWorkerFiles)' == ''" />
+    <Warning Text="Cpp2IlWorker build output not found - build src/LimeInteropBuilder.Cpp2IlWorker first for `generate` to work." Condition="'@(Cpp2IlWorkerFiles)' == '' AND '$(SkipWorkerCopy)' != 'true'" />
+    <Warning Text="InteropWorker build output not found - build src/LimeInteropBuilder.InteropWorker first for `generate` to work." Condition="'@(InteropWorkerFiles)' == '' AND '$(SkipWorkerCopy)' != 'true'" />
   </Target>
 
   <Target Name="CopyWorkersToBuildOutput" AfterTargets="Build" DependsOnTargets="_CollectWorkerFiles">
-    <Copy SourceFiles="@(Cpp2IlWorkerFiles)" DestinationFolder="$(OutDir)workers\Cpp2IlWorker\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(Cpp2IlWorkerFiles)' != ''" />
-    <Copy SourceFiles="@(InteropWorkerFiles)" DestinationFolder="$(OutDir)workers\InteropWorker\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(InteropWorkerFiles)' != ''" />
+    <Copy SourceFiles="@(Cpp2IlWorkerFiles)" DestinationFolder="$(OutDir)workers\Cpp2IlWorker\" SkipUnchangedFiles="true" Condition="'@(Cpp2IlWorkerFiles)' != ''" />
+    <Copy SourceFiles="@(InteropWorkerFiles)" DestinationFolder="$(OutDir)workers\InteropWorker\" SkipUnchangedFiles="true" Condition="'@(InteropWorkerFiles)' != ''" />
   </Target>
 
-  <Target Name="CopyWorkersToPublishOutput" AfterTargets="Publish" DependsOnTargets="_CollectWorkerFiles">
-    <Copy SourceFiles="@(Cpp2IlWorkerFiles)" DestinationFolder="$(PublishDir)workers\Cpp2IlWorker\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(Cpp2IlWorkerFiles)' != ''" />
-    <Copy SourceFiles="@(InteropWorkerFiles)" DestinationFolder="$(PublishDir)workers\InteropWorker\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(InteropWorkerFiles)' != ''" />
+  <Target Name="CopyWorkersToPublishOutput" AfterTargets="Publish" DependsOnTargets="_CollectWorkerFiles" Condition="'$(SkipWorkerCopy)' != 'true'">
+    <Copy SourceFiles="@(Cpp2IlWorkerFiles)" DestinationFolder="$(PublishDir)workers\Cpp2IlWorker\" SkipUnchangedFiles="true" Condition="'@(Cpp2IlWorkerFiles)' != ''" />
+    <Copy SourceFiles="@(InteropWorkerFiles)" DestinationFolder="$(PublishDir)workers\InteropWorker\" SkipUnchangedFiles="true" Condition="'@(InteropWorkerFiles)' != ''" />
   </Target>
 
 </Project>

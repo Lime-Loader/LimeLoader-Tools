@@ -64,13 +64,26 @@ dotnet build src/LimeInteropBuilder.InteropWorker
 dotnet build src/LimeInteropBuilder
 ```
 
-`dotnet run src/LimeInteropBuilder/bin/Debug/net8.0/LimeInteropBuilder.dll generate ...`
-(or `dotnet publish src/LimeInteropBuilder` for a distributable build) is then ready to use.
+`dotnet src/LimeInteropBuilder/bin/Debug/net8.0/LimeInteropBuilder.dll generate ...` is
+then ready to use.
 
 `dev-fetch-build-deps` downloads the same dependency bundle used at runtime into
 `.deps/melon_data/` at the repo root, which `Cpp2IlWorker`/`InteropWorker` compile
 against via `HintPath` references (they're not on NuGet - see below). This has to
 happen before the first build of those two projects.
+
+## Releasing for all desktop platforms
+
+```
+./build-release.sh
+```
+
+Builds self-contained, standalone distributables (no separate .NET install required to
+run them) for `win-x64`, `linux-x64`, `osx-x64`, and `osx-arm64`, and zips each one to
+`dist/LimeInteropBuilder-<rid>.zip`. Cross-compiling all four works from a single host
+OS - the .NET SDK doesn't need a matching native toolchain for a managed, non-AOT
+publish like this one, so a Linux dev machine can build the Windows and macOS versions
+too. Pass specific RIDs to build a subset, e.g. `./build-release.sh linux-x64`.
 
 ## Architecture
 
