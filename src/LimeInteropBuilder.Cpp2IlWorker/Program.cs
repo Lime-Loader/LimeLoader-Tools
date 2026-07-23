@@ -40,6 +40,15 @@ try
 
     Console.WriteLine($"Loaded {appContext.Assemblies.Count} assemblies.");
 
+    // Run the attribute-injector processing layer before emitting the dummies. It attaches
+    // Cpp2ILInjected.FieldOffsetAttribute (offset per field), plus Address/Token attributes.
+    // Without it every field comes out with no offset, and Il2CppInterop's generator then defaults
+    // ExtractFieldOffset() to 0 for ALL fields - so blittable structs (Vector3, Quaternion, Color, ...)
+    // get every field at [FieldOffset(0)], i.e. x/y/z alias the same 4 bytes and read back as (x,x,x).
+    // Processing layers only run when explicitly requested, which is why this was missing.
+    Console.WriteLine("Injecting field-offset / address / token attributes...");
+    new Cpp2IL.Core.ProcessingLayers.AttributeInjectorProcessingLayer().Process(appContext);
+
     var format = OutputFormatRegistry.GetFormat("dummydll")
         ?? throw new InvalidOperationException("dummydll output format is not registered.");
 
